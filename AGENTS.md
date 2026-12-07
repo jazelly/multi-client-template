@@ -78,3 +78,7 @@ token with a comment saying where it is used. Arbitrary values are for layout ge
 colour alone.
 
 Check UI changes in a real browser before calling them done.
+
+## Feature flags
+
+Follow [Vertile feature flags](docs/feature-flags.md). Use the server OpenFeature client, a product-specific key and a safe default.

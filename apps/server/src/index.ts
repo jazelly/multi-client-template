@@ -1,3 +1,4 @@
+import { flag } from './flags';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { type Permission, type Me, type Note, can } from '@app/shared';
@@ -77,6 +78,7 @@ app.get('/api/notes', async (c) => {
 app.post('/api/notes', async (c) => {
   const m = c.get('member');
   requirePermission(m, 'notes.write');
+  if (!await flag('notes.create', true)) throw new HTTPException(503, { message: 'Creating notes is temporarily unavailable.' });
   const { text } = await c.req.json<{ text: string }>();
   if (!text?.trim()) throw new HTTPException(400, { message: 'Text is required' });
   await db.insert(notes).values({ id: randomUUID(), orgId: m.orgId, authorId: m.user.id, text: text.trim() });
