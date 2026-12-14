@@ -3,12 +3,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./chat": "./src/chat.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@types/react": "catalog:"
+  },
+  "dependencies": {
+    "@ai-sdk/react": "4.0.196",
+    "ai": "catalog:",
+    "react": "catalog:",
+    "zod": "catalog:"
   }
 }

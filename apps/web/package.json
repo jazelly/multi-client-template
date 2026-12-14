@@ -10,18 +10,20 @@
   },
   "dependencies": {
     "@app/shared": "workspace:*",
-    "lucide-react": "1.57.0",
+    "lucide-react": "1.72.0",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "noop-ui": "0.3.0",
+    "ai": "catalog:"
   },
   "devDependencies": {
     "@agentic-react/vite": "0.3.0",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "6.0.2",
-    "tailwindcss": "4.3.3",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
     "typescript": "catalog:",
-    "vite": "8.0.16"
+    "vite": "8.3.8"
   }
 }

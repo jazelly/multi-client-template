@@ -1,0 +1,142 @@
+name: Native releases
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/desktop/package.json, apps/mobile/app.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-releases
+  cancel-in-progress: false
+
+jobs:
+  versions:
+    if: github.ref == 'refs/heads/main' && (vars.DESKTOP_RELEASE_ENABLED == 'true' || vars.MOBILE_RELEASE_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    outputs:
+      desktop: ${{ steps.plan.outputs.desktop }}
+      mobile: ${{ steps.plan.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          DESKTOP_RELEASE_ENABLED: ${{ vars.DESKTOP_RELEASE_ENABLED }}
+          MOBILE_RELEASE_ENABLED: ${{ vars.MOBILE_RELEASE_ENABLED }}
+        run: node scripts/native-release.mjs
+
+  desktop:
+    needs: versions
+    if: needs.versions.outputs.desktop != ''
+    environment: production
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            certificate: MAC_CSC_LINK
+            password: MAC_CSC_KEY_PASSWORD
+          - os: windows-latest
+            certificate: WIN_CSC_LINK
+            password: WIN_CSC_KEY_PASSWORD
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Sign and package desktop
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          DESKTOP_UPDATE_URL: ${{ vars.DESKTOP_UPDATE_URL }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+          CSC_LINK: ${{ secrets[matrix.certificate] }}
+          CSC_KEY_PASSWORD: ${{ secrets[matrix.password] }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          if [[ "$PRIVATE_REPO" == true ]]; then
+            : "${DESKTOP_UPDATE_URL:?Set the public HTTPS mirror of your private desktop releases}"
+          fi
+          : "${CSC_LINK:?Missing signing certificate}" "${CSC_KEY_PASSWORD:?Missing certificate password}"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            : "${APPLE_ID:?}" "${APPLE_APP_SPECIFIC_PASSWORD:?}" "${APPLE_TEAM_ID:?}"
+            target="--mac --universal"
+          else
+            target="--win --x64"
+          fi
+          npx --yes electron-builder@26.18.0 --config electron-builder.cjs $target --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/latest*.yml
+
+  publish-desktop:
+    needs: [versions, desktop]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versions.outputs.desktop }}
+        run: |
+          test -s release/latest.yml && test -s release/latest-mac.yml || exit 1
+          ls release/*.zip release/*.dmg release/*.exe
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "$TAG" --notes "Signed macOS and Windows desktop installers."
+
+  mobile:
+    needs: versions
+    if: needs.versions.outputs.mobile != ''
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Build and queue TestFlight and Google Play internal submissions
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          : "${EXPO_TOKEN:?Link this app to EAS first}"
+          npx --yes eas-cli@28.3.1 build --profile production --platform all --non-interactive --wait --auto-submit
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versions.outputs.mobile }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title "$TAG" --notes "EAS builds completed. Check submission status in Expo."

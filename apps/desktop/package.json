@@ -1,11 +1,17 @@
 {
   "name": "desktop",
+  "description": "Fieldnotes desktop client",
+  "author": "Fieldnotes",
+  "version": "0.1.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {
     "start": "electron ."
   },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
   "devDependencies": {
-    "electron": "41.10.7"
+    "electron": "45.3.1"
   }
 }

@@ -4,6 +4,7 @@
 
 export const PERMISSIONS = [
   { key: 'notes.write', label: 'Write notes' },
+  { key: 'ai.chat', label: 'Use AI chat' },
   { key: 'members.manage', label: 'Manage members and roles' },
 ] as const;
 
@@ -18,7 +19,7 @@ export interface Role {
 /** The roles a new org starts with. */
 export const DEFAULT_ROLES: Role[] = [
   { key: 'owner', name: 'Owner', permissions: PERMISSIONS.map((p) => p.key) },
-  { key: 'editor', name: 'Editor', permissions: ['notes.write'] },
+  { key: 'editor', name: 'Editor', permissions: ['notes.write', 'ai.chat'] },
   { key: 'viewer', name: 'Viewer', permissions: [] },
 ];
 

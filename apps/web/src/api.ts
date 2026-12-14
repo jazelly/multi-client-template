@@ -1,18 +1,16 @@
-// Web and desktop talk to the server from its own origin (or the Vite proxy), so the session cookie goes along.
+import { createApi, readResponse } from '@app/shared';
 
-export class SignedOut extends Error {}
+export { SignedOut, NeedsInvitation } from '@app/shared';
 
-export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function request<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const body = init?.body;
+  const form = body instanceof FormData;
   const res = await fetch(path, {
-    method: init?.method ?? (init?.body ? 'POST' : 'GET'),
-    headers: init?.body ? { 'content-type': 'application/json' } : undefined,
-    body: init?.body ? JSON.stringify(init.body) : undefined,
+    method: init?.method ?? (body ? 'POST' : 'GET'),
+    headers: body && !form ? { 'content-type': 'application/json' } : undefined,
+    body: form ? body : JSON.stringify(body),
   });
-  if (res.status === 401) throw new SignedOut();
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? data.message ?? `Request failed (${res.status})`);
-  return data as T;
+  return readResponse<T>(res);
 }
 
-export const signIn = (email: string, password: string) => api('/api/auth/sign-in/email', { body: { email, password } });
-export const signOut = () => api('/api/auth/sign-out', { body: {} });
+export const api = createApi(request);

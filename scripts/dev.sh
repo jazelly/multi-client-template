@@ -41,7 +41,7 @@ fi
 
 step "Postgres"
 docker compose up -d --wait >/dev/null 2>&1 || die "Postgres did not start; run 'docker compose up -d --wait' to see why."
-ok "healthy on 127.0.0.1:5434"
+ok "healthy on 127.0.0.1:55432"
 
 step "Migrations"
 cd "$SERVER"

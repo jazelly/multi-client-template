@@ -1,9 +1,9 @@
 // The desktop app is a window onto the web app: same UI on macOS and Windows, data and sign-in on the server.
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell } = require('electron');
 const path = require('node:path');
 
 // The Vite dev server in development; set APP_URL to the server that serves the built web app otherwise.
-const url = process.env.APP_URL || 'http://localhost:5173';
+const url = app.isPackaged ? require('./package.json').webOrigin : process.env.APP_URL || 'http://localhost:5173';
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -18,12 +18,27 @@ function createWindow() {
   });
   win.loadURL(url);
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
 }
 
+function checkForUpdates() {
+  if (!app.isPackaged || !['darwin', 'win32'].includes(process.platform)) return;
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.on('error', error => console.error('Update failed:', error.message));
+  autoUpdater.on('update-downloaded', async () => {
+    const { response } = await dialog.showMessageBox({
+      message: 'An update is ready. Restart to install it?',
+      buttons: ['Restart', 'Later'], cancelId: 1,
+    });
+    if (response === 0) autoUpdater.quitAndInstall();
+  });
+  void autoUpdater.checkForUpdates().catch(error => console.error('Update check failed:', error.message));
+}
+
 app.whenReady().then(() => {
+  checkForUpdates();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

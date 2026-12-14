@@ -34,6 +34,8 @@
   --text-base: 14px;
   --text-lg: 16px;
   --text-2xl: 22px;
+  --text-display: clamp(32px, 5vw, 52px); /* signed-out landing headline */
+  --text-display--line-height: 1.08;
 
   --radius-sm: 6px;
   --radius-md: 10px;

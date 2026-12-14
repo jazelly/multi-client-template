@@ -9,8 +9,20 @@
   },
   "providers": {
     "vercel": {
-      "team": "your-team",
-      "projectDefaults": { "nodeVersion": "24.x" }
+      "team": "your-team"
+    }
+  },
+  "env": {
+    "metadata": {
+      "server": {
+        "variables": [
+          { "key": "AI_API_KEY", "example": "", "encrypted": true, "browser": false },
+          { "key": "AI_MODEL", "example": "gpt-4.1-mini", "value": "", "encrypted": false, "browser": false },
+          { "key": "AI_INPUT_USD_PER_MILLION", "example": "", "value": "", "encrypted": false, "browser": false },
+          { "key": "AI_OUTPUT_USD_PER_MILLION", "example": "", "value": "", "encrypted": false, "browser": false },
+          { "key": "AI_BASE_URL", "example": "https://api.openai.com/v1", "value": "https://api.openai.com/v1", "encrypted": false, "browser": false }
+        ]
+      }
     }
   },
   "apps": [
@@ -18,10 +30,7 @@
       "key": "web",
       "name": "multi-client-template-web",
       "framework": "vite",
-      "rootDirectory": "apps/web",
-      "providers": {
-        "vercel": { "buildCommand": "pnpm build", "outputDirectory": "dist" }
-      }
+      "rootDirectory": "apps/web"
     },
     {
       "key": "server",

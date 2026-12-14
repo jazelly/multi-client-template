@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars (git-ignored) or pass TF_VAR_* in CI.
+# Only non-secret values belong here; tokens come from the environment.
+vercel_team = "your-team"
+
+# For a new deployment with a Lima API, configure the tunnel below.
+# Set manage_vercel_projects to false for Lima only or true for a Vercel frontend.
+# tunnel = {
+#   account_id = "cloudflare-account-id"
+#   zone_id    = "cloudflare-zone-id"
+#   hostname   = "api.example.com"
+# }
+
+# Optional sign-in settings live in auth.auto.tfvars.json alongside this file.
+# Preview with pnpm infra:auth production --example from the repository root.

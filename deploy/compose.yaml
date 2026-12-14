@@ -1,0 +1,33 @@
+name: fieldnotes
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env.lima}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build:
+      context: ..
+    env_file: .env.lima
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@db:5432/app
+      PORT: "3100"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      RELEASE_SHA: ${RELEASE_SHA:-}
+    ports:
+      - "127.0.0.1:33110:3100"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  data: {}

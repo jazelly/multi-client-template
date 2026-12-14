@@ -11,3 +11,25 @@ apps/mobile/android/
 .DS_Store
 *.log
 /.iac/private.json
+
+# Terraform: state and backend config live outside Git (see infra/README.md);
+# .terraform.lock.hcl is committed.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+infra/**/backend.hcl
+infra/**/*.tfvars
+infra/**/*.auto.tfvars
+!infra/**/*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+.vercel/
+apps/desktop/release/
+*.dump

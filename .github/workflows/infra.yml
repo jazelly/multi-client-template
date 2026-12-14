@@ -1,0 +1,47 @@
+name: infra
+
+# Run fmt, validation and review plans locally. Only an explicit main dispatch can apply.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to apply
+        type: choice
+        options: [staging, production]
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: 1.17.2
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: 'false'
+
+jobs:
+  apply:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.INFRA_REMOTE_BACKEND == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: infra-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_tunnel: ${{ vars.CLOUDFLARE_TUNNEL || 'null' }}
+      TF_VAR_manage_vercel_projects: ${{ vars.MANAGE_VERCEL_PROJECTS || (inputs.environment == 'production' && 'true' || 'false') }}
+      VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+      TF_VAR_vercel_team: ${{ vars.VERCEL_TEAM }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - run: terraform fmt -check -recursive infra
+      - name: Write backend config
+        env:
+          TF_BACKEND_CONFIG: ${{ secrets.TF_BACKEND_CONFIG }}
+        run: printf '%s\n' "$TF_BACKEND_CONFIG" > "$RUNNER_TEMP/backend.hcl"
+      - run: terraform -chdir=infra/environments/${{ inputs.environment }} init -lockfile=readonly -backend-config="$RUNNER_TEMP/backend.hcl"
+      - run: terraform -chdir=infra/environments/${{ inputs.environment }} plan -lock-timeout=5m -out="$RUNNER_TEMP/tfplan"
+      - run: terraform -chdir=infra/environments/${{ inputs.environment }} apply -lock-timeout=5m "$RUNNER_TEMP/tfplan"

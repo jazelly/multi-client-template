@@ -1,0 +1,12 @@
+.artifacts/
+.iac/
+.vertile/
+**/.env*
+**/*.dump
+apps/desktop/release/
+**/.terraform/
+**/*.tfstate*
+**/*.tfvars
+**/backend.hcl
+deploy/
+infra/

@@ -3,29 +3,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/index.ts",
-    "start": "tsx --env-file=.env src/index.ts",
+    "dev": "tsx watch --env-file=.env src/listen.ts",
+    "start": "tsx --env-file-if-exists=.env src/listen.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "org:create": "tsx --env-file-if-exists=.env src/create-org.ts",
     "seed": "tsx --env-file=.env src/seed.ts",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.100",
     "@app/shared": "workspace:*",
-    "@better-auth/core": "1.6.23",
-    "@better-auth/oauth-provider": "1.6.23",
-    "@hono/node-server": "1.19.13",
+    "@better-auth/core": "1.7.21",
+    "@better-auth/oauth-provider": "1.7.21",
+    "@hono/node-server": "2.1.7",
     "@openfeature/ofrep-provider": "0.2.5",
     "@openfeature/server-sdk": "1.23.0",
-    "better-auth": "1.6.23",
-    "drizzle-orm": "0.45.2",
-    "hono": "4.12.29",
-    "postgres": "3.4.7"
+    "ai": "catalog:",
+    "better-auth": "1.7.21",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.18",
+    "jose": "6.2.15",
+    "postgres": "4.1.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "drizzle-kit": "0.31.4",
-    "tsx": "4.21.0",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15",
     "typescript": "catalog:"
   }
 }

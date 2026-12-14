@@ -12,9 +12,25 @@
     "mobile": "pnpm --filter mobile start",
     "build": "pnpm --filter web build",
     "typecheck": "pnpm -r --parallel typecheck",
+    "test": "node --test scripts/*.test.mjs",
+    "check": "scripts/check-local.sh",
+    "test:e2e": "bash scripts/test-e2e.sh",
+    "check:migrations": "bash scripts/check-migrations.sh",
+    "db:backup": "bash scripts/postgres.sh backup",
+    "db:restore-check": "bash scripts/postgres.sh verify",
+    "ci:local": "scripts/check-local.sh --e2e",
+    "release:main": "bash scripts/release-main.sh",
+    "prod:smoke": "node scripts/prod-smoke.mjs",
+    "lima:create": "scripts/lima.sh create",
+    "lima:deploy": "scripts/lima.sh deploy",
+    "lima:tunnel": "scripts/lima.sh tunnel",
+    "lima:owner": "scripts/lima.sh owner",
+    "lima:status": "scripts/lima.sh status",
     "iac:scaffold": "vertile-iac scaffold --repo-root .",
     "iac:validate": "vertile-iac validate --repo-root .",
-    "iac:render": "vertile-iac render --target=vercel --env=production"
+    "infra:validate": "scripts/infra.sh validate",
+    "infra:auth": "node scripts/auth-config.mjs",
+    "infra:plan": "scripts/infra.sh plan"
   },
   "devDependencies": {
     "@vertile-ai/iac": "0.3.0"

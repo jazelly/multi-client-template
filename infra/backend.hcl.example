@@ -1,0 +1,16 @@
+# Local backend configuration for one environment root.
+#
+# Do not commit the real file. Create it inside the state directory printed by
+#   pnpm exec vertile-iac context --repo-root . --stack=app --environment=<env>
+# ("terraformStateDirectory"), which resolves to
+#   ~/.iac/repositories/github/<owner>/<repo>/terraform/app/<env>/
+#
+# Terraform does not expand "~", so write absolute paths.
+path          = "/absolute/path/to/.iac/repositories/github/OWNER/REPO/terraform/app/REPLACE_WITH_ENVIRONMENT/terraform.tfstate"
+workspace_dir = "/absolute/path/to/.iac/repositories/github/OWNER/REPO/terraform/app/REPLACE_WITH_ENVIRONMENT/workspaces"
+
+# To move to a shared S3-compatible backend later (for example DigitalOcean
+# Spaces or Cloudflare R2), change `backend "local" {}` to `backend "s3" {}` in
+# each versions.tf, replace the keys above, and run
+#   terraform init -migrate-state -backend-config=<file>
+# once per environment. Never point two environments at the same state.

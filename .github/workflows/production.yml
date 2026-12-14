@@ -1,0 +1,59 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.github/**'
+      - 'infra/**'
+      - 'apps/mobile/**'
+      - 'apps/desktop/**'
+      - 'scripts/native-release.mjs'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild all production targets after an environment change
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # New template copies stay disconnected until their owner chooses a target.
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION_TARGET != ''
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PRODUCTION_TARGET: ${{ vars.PRODUCTION_TARGET }}
+      WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+      API_ORIGIN: ${{ vars.API_ORIGIN || vars.WEB_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Deploy changed services
+        env:
+          FORCE_DEPLOY: ${{ inputs.force }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
+          VERCEL_SERVER_PROJECT_ID: ${{ vars.VERCEL_SERVER_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          CLOUD_HOST: ${{ vars.CLOUD_HOST }}
+          CLOUD_KNOWN_HOSTS: ${{ vars.CLOUD_KNOWN_HOSTS }}
+          CLOUD_SSH_KEY: ${{ secrets.CLOUD_SSH_KEY }}
+        run: node scripts/production.mjs
+      - name: Smoke test public production URLs
+        run: node scripts/prod-smoke.mjs
