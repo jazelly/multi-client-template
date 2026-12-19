@@ -19,14 +19,14 @@ does not authorize access.
 
 ## Run the backend locally
 
-From the repository root, with Docker running:
+From the repository root, with local Postgres running:
 
 ```sh
 pnpm dev:setup
 pnpm --filter server start
 ```
 
-Setup installs dependencies, starts local Postgres, migrates it and seeds demo logins and the mobile OAuth client.
+Setup installs dependencies, checks that local Postgres is running, migrates it and seeds demo logins and the mobile OAuth client.
 The API runs without Vite. In another terminal, try the seeded owner:
 
 ```sh

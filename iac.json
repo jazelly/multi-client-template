@@ -42,8 +42,7 @@
   "databases": [
     {
       "key": "main",
-      "provider": "postgres",
-      "local": { "service": "postgres", "composeFile": "docker-compose.yml" }
+      "provider": "postgres"
     }
   ]
 }

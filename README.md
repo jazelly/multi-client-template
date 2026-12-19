@@ -20,10 +20,10 @@ to enable streaming Markdown chat for owners and editors on web, desktop and mob
 
 ## Start
 
-Needs Node 24, pnpm 10 and Docker Desktop.
+Needs Node 24, pnpm 10 and PostgreSQL 17 running on `127.0.0.1:5432` (`brew services start postgresql@17`).
 
-Local Postgres listens on `127.0.0.1:55432`. If you already copied the old example, update the port in
-`apps/server/.env` before running setup. Check that `DATABASE_URL` points to this project's database.
+Local development uses the `multi_client_template` database owned by role `app` (password `app`). If you already
+copied the old example, update `DATABASE_URL` in `apps/server/.env` before running setup.
 
 ```bash
 pnpm dev

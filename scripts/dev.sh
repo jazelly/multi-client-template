@@ -3,7 +3,7 @@
 # work that is already done, so run it any time:
 #   pnpm dev     set up whatever is missing, then start the server (3100) and the web app (5173)
 #   pnpm dev:setup   set up only
-# Needs Node 24, pnpm and a running Docker Desktop.
+# Needs Node 24, pnpm and a running local PostgreSQL 17 on 127.0.0.1:5432.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,8 +18,6 @@ die() { printf '\nError: %s\n' "$*" >&2; exit 1; }
 step "Tools"
 command -v node >/dev/null || die "Node is not installed."
 command -v pnpm >/dev/null || die "pnpm is not installed (corepack enable)."
-command -v docker >/dev/null || die "Docker is not installed (Docker Desktop)."
-docker info >/dev/null 2>&1 || die "Docker is not running. Open Docker Desktop and run this again."
 ok "node $(node -v), pnpm $(pnpm -v)"
 
 step "Dependencies"
@@ -40,8 +38,8 @@ else
 fi
 
 step "Postgres"
-docker compose up -d --wait >/dev/null 2>&1 || die "Postgres did not start; run 'docker compose up -d --wait' to see why."
-ok "healthy on 127.0.0.1:55432"
+pg_isready -q -h 127.0.0.1 -p 5432 || die "Postgres is not running on 127.0.0.1:5432; start it with 'brew services start postgresql@17'."
+ok "ready on 127.0.0.1:5432"
 
 step "Migrations"
 cd "$SERVER"
